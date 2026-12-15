@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Demand Curve Graph Tester</title>
+<title>Demand Curve Comparison MC Tester</title>
 <style>
   :root{
     --bg:#f8fafc;
@@ -12,8 +12,8 @@
     --muted:#64748b;
     --line:#e2e8f0;
     --blue:#2563eb;
-    --green:#16a34a;
     --red:#dc2626;
+    --green:#16a34a;
     --amber:#d97706;
   }
   *{box-sizing:border-box}
@@ -24,31 +24,17 @@
     color:var(--ink);
     line-height:1.45;
   }
-  .page{
-    max-width:1180px;
-    margin:0 auto;
-    padding:24px 16px 48px;
-  }
-  header{
-    margin-bottom:18px;
-  }
-  h1{
-    font-size:clamp(24px,3vw,34px);
-    margin:0 0 6px;
-  }
-  .subtitle{
-    color:var(--muted);
-    margin:0;
-  }
+  .page{max-width:1180px;margin:0 auto;padding:24px 16px 48px}
+  header{margin-bottom:18px}
+  h1{font-size:clamp(24px,3vw,34px);margin:0 0 6px}
+  .subtitle{color:var(--muted);margin:0}
   .layout{
     display:grid;
-    grid-template-columns: 1.15fr .85fr;
+    grid-template-columns:1.15fr .85fr;
     gap:18px;
     align-items:start;
   }
-  @media (max-width: 900px){
-    .layout{grid-template-columns:1fr}
-  }
+  @media(max-width:900px){.layout{grid-template-columns:1fr}}
   .card{
     background:var(--card);
     border:1px solid var(--line);
@@ -56,15 +42,15 @@
     box-shadow:0 6px 20px rgba(15,23,42,.06);
     padding:16px;
   }
-  .graph-card{
-    padding:12px;
-  }
-  svg{
-    width:100%;
-    height:auto;
-    display:block;
-    background:#fff;
-    border-radius:12px;
+  .graph-card{padding:12px}
+  svg{width:100%;height:auto;display:block;background:#fff;border-radius:12px}
+  .qcount{
+    font-size:13px;
+    color:var(--muted);
+    font-weight:800;
+    text-transform:uppercase;
+    letter-spacing:.04em;
+    margin-bottom:8px;
   }
   .prompt-box{
     background:#eff6ff;
@@ -73,64 +59,54 @@
     padding:12px 14px;
     margin-bottom:14px;
   }
-  .prompt-box h2{
-    font-size:17px;
-    margin:0 0 6px;
-  }
-  .prompt-box p{
-    margin:0;
-    color:#1e3a8a;
-  }
-  .control{
-    margin:14px 0;
-  }
-  .control label{
+  .prompt-box h2{font-size:17px;margin:0 0 6px}
+  .prompt-box p{margin:0;color:#1e3a8a}
+  .options{display:grid;gap:10px;margin-top:12px}
+  .option{
     display:flex;
-    justify-content:space-between;
-    align-items:center;
-    font-weight:650;
     gap:10px;
-    margin-bottom:6px;
-  }
-  .control small{
-    color:var(--muted);
-    font-weight:500;
-  }
-  .slider-row{
-    display:grid;
-    grid-template-columns: 1fr 96px;
-    gap:10px;
-    align-items:center;
-  }
-  input[type="range"]{
-    width:100%;
-    accent-color:var(--blue);
-  }
-  input[type="number"]{
-    width:100%;
-    padding:8px 10px;
+    align-items:flex-start;
     border:1px solid #cbd5e1;
-    border-radius:10px;
-    font-size:15px;
-    font-weight:650;
-    color:var(--ink);
-  }
-  .equation{
-    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    background:#0f172a;
-    color:#e2e8f0;
     border-radius:12px;
+    padding:10px 12px;
+    cursor:pointer;
+    background:#fff;
+    transition:.15s ease;
+  }
+  .option:hover{background:#f8fafc}
+  .option input{margin-top:3px;accent-color:var(--blue)}
+  .option.correct{
+    background:#dcfce7;
+    border-color:#86efac;
+    color:#166534;
+  }
+  .option.wrong{
+    background:#fee2e2;
+    border-color:#fca5a5;
+    color:#991b1b;
+  }
+  .option.disabled{cursor:default}
+  .status{
+    margin-top:14px;
     padding:11px 12px;
-    margin:14px 0;
-    font-size:15px;
-    overflow:auto;
+    border-radius:12px;
+    border:1px solid var(--line);
+    background:#f1f5f9;
+    color:#334155;
+    font-weight:650;
   }
-  .btn-row{
-    display:flex;
-    gap:10px;
-    flex-wrap:wrap;
-    margin-top:12px;
+  .status.ok{background:#dcfce7;border-color:#86efac;color:#166534}
+  .status.bad{background:#fee2e2;border-color:#fca5a5;color:#991b1b}
+  .explain{
+    margin-top:10px;
+    padding:11px 12px;
+    border-radius:12px;
+    background:#fffbeb;
+    border:1px solid #fde68a;
+    color:#78350f;
+    font-size:14px;
   }
+  .btn-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
   button{
     border:0;
     border-radius:11px;
@@ -139,190 +115,106 @@
     font-size:15px;
     cursor:pointer;
   }
-  button:disabled{
-    opacity:.45;
-    cursor:not-allowed;
-  }
+  button:disabled{opacity:.45;cursor:not-allowed}
   .primary{background:var(--blue);color:#fff}
   .secondary{background:#e2e8f0;color:#0f172a}
   .success{background:var(--green);color:#fff}
-  .status{
-    margin-top:12px;
-    padding:11px 12px;
-    border-radius:12px;
-    border:1px solid var(--line);
-    background:#f1f5f9;
-    color:#334155;
-    font-weight:600;
-  }
-  .status.ok{
-    background:#dcfce7;
-    border-color:#86efac;
-    color:#166534;
-  }
-  .status.bad{
-    background:#fee2e2;
-    border-color:#fca5a5;
-    color:#991b1b;
-  }
   .legend{
-    display:flex;
-    gap:16px;
-    flex-wrap:wrap;
-    font-size:13px;
-    color:var(--muted);
+    display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--muted);
     margin-top:8px;
   }
-  .legend span{
-    display:inline-flex;
-    align-items:center;
-    gap:6px;
-  }
-  .swatch{
-    display:inline-block;
-    width:28px;
-    height:0;
-    border-top:4px solid var(--blue);
-  }
-  .swatch.target{
-    border-top:4px dashed var(--green);
-  }
-  .hint{
-    color:var(--muted);
-    font-size:13px;
-    margin-top:10px;
-  }
-  .qcount{
-    font-size:13px;
-    color:var(--muted);
-    font-weight:700;
-    text-transform:uppercase;
-    letter-spacing:.04em;
-  }
+  .legend span{display:inline-flex;align-items:center;gap:6px}
+  .swatch{display:inline-block;width:28px;height:0;border-top:4px solid var(--blue)}
+  .swatch.red{border-top-color:var(--red)}
+  .hint{color:var(--muted);font-size:13px;margin-top:10px}
 </style>
 </head>
 <body>
 <div class="page">
   <header>
-    <h1>Demand Curve Graph Tester</h1>
-    <p class="subtitle">Adjust the price intercept and downward slope. The graph updates live; press Check Answer to auto-verify.</p>
+    <h1>Demand Curve Comparison — MC Graph Tester</h1>
+    <p class="subtitle">Compare the two demand curves. Choose the best economic interpretation; answers auto-verify.</p>
   </header>
 
   <div class="layout">
-    <!-- GRAPH -->
     <section class="card graph-card">
-      <svg id="graph" viewBox="0 0 760 440" role="img" aria-label="Demand curve graph">
+      <svg id="graph" viewBox="0 0 760 440" role="img" aria-label="Demand curve comparison graph">
         <defs>
           <clipPath id="plotClip">
-            <rect x="70" y="30" width="640" height="340"></rect>
+            <rect x="80" y="30" width="620" height="330"></rect>
           </clipPath>
+          <marker id="arrowBlue" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
+            <path d="M0,0 L8,3 L0,6 Z" fill="#2563eb"></path>
+          </marker>
+          <marker id="arrowRed" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
+            <path d="M0,0 L8,3 L0,6 Z" fill="#dc2626"></path>
+          </marker>
         </defs>
 
         <g id="grid"></g>
         <g id="axes"></g>
 
         <g clip-path="url(#plotClip)">
-          <line id="targetLine" x1="0" y1="0" x2="0" y2="0"
-                stroke="#16a34a" stroke-width="4" stroke-dasharray="9 7"
-                style="display:none"></line>
-          <line id="currentLine" x1="0" y1="0" x2="0" y2="0"
-                stroke="#2563eb" stroke-width="4.5" stroke-linecap="round"></line>
+          <g id="lines"></g>
+          <g id="arrows"></g>
         </g>
 
         <g id="labels"></g>
       </svg>
 
       <div class="legend">
-        <span><i class="swatch"></i> Your line</span>
-        <span><i class="swatch target"></i> Target line (shown after check)</span>
+        <span><i class="swatch"></i> D1</span>
+        <span><i class="swatch red"></i> D2</span>
       </div>
-      <p class="hint">Equation used: <strong>P = a − b·Q</strong>, where Q is in hundreds of gallons/day.</p>
+      <p class="hint">The graph compares demand curves. Questions test economic interpretation, not exact plotting.</p>
     </section>
 
-    <!-- CONTROLS -->
     <section class="card">
-      <div class="qcount" id="qcount">Question 1 of 4</div>
+      <div class="qcount" id="qcount">Question 1 of 8</div>
 
       <div class="prompt-box">
         <h2 id="qtitle">Question title</h2>
         <p id="qprompt">Question prompt</p>
       </div>
 
-      <div class="control">
-        <label for="aRange">
-          Price intercept <em>a</em> ($/gal)
-          <small>P at Q = 0</small>
-        </label>
-        <div class="slider-row">
-          <input id="aRange" type="range" min="0" max="0.08" step="0.001" value="0.03" />
-          <input id="aNum" type="number" min="0" max="0.08" step="0.001" value="0.030" />
-        </div>
-      </div>
+      <div class="options" id="options"></div>
 
-      <div class="control">
-        <label for="bRange">
-          Downward slope <em>b</em>
-          <small>$/gal per 100 gal/day</small>
-        </label>
-        <div class="slider-row">
-          <input id="bRange" type="range" min="0" max="0.10" step="0.001" value="0.020" />
-          <input id="bNum" type="number" min="0" max="0.10" step="0.001" value="0.020" />
-        </div>
-      </div>
-
-      <div class="equation" id="equation">P = 0.030 − 0.020·Q</div>
+      <div class="status" id="status">Select an option to auto-check.</div>
+      <div class="explain" id="explain" style="display:none"></div>
 
       <div class="btn-row">
-        <button class="primary" id="checkBtn">Check Answer</button>
-        <button class="secondary" id="resetBtn">Reset Line</button>
-        <button class="success" id="nextBtn" disabled>Next Question</button>
+        <button class="secondary" id="prevBtn">Previous</button>
+        <button class="success" id="nextBtn">Next Question</button>
       </div>
-
-      <div class="status" id="status">Set a and b, then press Check Answer.</div>
     </section>
   </div>
 </div>
 
 <script>
   // ---------- Graph geometry ----------
-  const PLOT = { left: 70, top: 30, width: 640, height: 340 };
-  const X_MAX = 4.0;      // Q in hundreds of gallons/day
-  const Y_MAX = 0.08;     // P in $/gal
+  const PLOT = { left: 80, top: 30, width: 620, height: 330 };
+  const X_MAX = 4.0;   // Q in hundreds of gallons/day
+  const Y_MAX = 0.08;  // P in $/gal
 
   const sx = q => PLOT.left + (q / X_MAX) * PLOT.width;
   const sy = p => PLOT.top + (1 - p / Y_MAX) * PLOT.height;
 
   const grid = document.getElementById("grid");
   const axes = document.getElementById("axes");
-  const labels = document.getElementById("labels");
-  const currentLine = document.getElementById("currentLine");
-  const targetLine = document.getElementById("targetLine");
-  const equationEl = document.getElementById("equation");
-  const statusEl = document.getElementById("status");
-  const qcountEl = document.getElementById("qcount");
-  const qtitleEl = document.getElementById("qtitle");
-  const qpromptEl = document.getElementById("qprompt");
-  const nextBtn = document.getElementById("nextBtn");
-  const checkBtn = document.getElementById("checkBtn");
-  const resetBtn = document.getElementById("resetBtn");
+  const linesGroup = document.getElementById("lines");
+  const arrowsGroup = document.getElementById("arrows");
+  const labelsGroup = document.getElementById("labels");
 
-  const aRange = document.getElementById("aRange");
-  const aNum = document.getElementById("aNum");
-  const bRange = document.getElementById("bRange");
-  const bNum = document.getElementById("bNum");
-
-  // ---------- Build grid and labels ----------
+  // ---------- Static graph ----------
   function buildGraph() {
     let g = "";
 
-    // vertical grid lines
     for (let q = 0; q <= X_MAX + 0.0001; q += 0.5) {
       const x = sx(q);
       g += `<line x1="${x}" y1="${PLOT.top}" x2="${x}" y2="${PLOT.top + PLOT.height}"
               stroke="#e2e8f0" stroke-width="1"/>`;
     }
 
-    // horizontal grid lines
     for (let p = 0; p <= Y_MAX + 0.0001; p += 0.01) {
       const y = sy(p);
       g += `<line x1="${PLOT.left}" y1="${y}" x2="${PLOT.left + PLOT.width}" y2="${y}"
@@ -340,219 +232,374 @@
 
     let lab = "";
 
-    // x labels
     for (let q = 0; q <= X_MAX + 0.0001; q += 0.5) {
-      const x = sx(q);
-      lab += `<text x="${x}" y="${PLOT.top + PLOT.height + 22}"
+      lab += `<text x="${sx(q)}" y="${PLOT.top + PLOT.height + 22}"
                 font-size="12" text-anchor="middle" fill="#334155">${q.toFixed(1)}</text>`;
     }
 
-    // y labels
     for (let p = 0; p <= Y_MAX + 0.0001; p += 0.01) {
-      const y = sy(p);
-      lab += `<text x="${PLOT.left - 10}" y="${y + 4}"
+      lab += `<text x="${PLOT.left - 10}" y="${sy(p) + 4}"
                 font-size="12" text-anchor="end" fill="#334155">${p.toFixed(2)}</text>`;
     }
 
-    // axis titles
     lab += `<text x="${PLOT.left + PLOT.width / 2}" y="${PLOT.top + PLOT.height + 46}"
               font-size="14" font-weight="700" text-anchor="middle" fill="#0f172a">
               Q — hundreds of gallons/day
             </text>`;
-    lab += `<text x="18" y="${PLOT.top + PLOT.height / 2}"
+    lab += `<text x="20" y="${PLOT.top + PLOT.height / 2}"
               font-size="14" font-weight="700" text-anchor="middle" fill="#0f172a"
-              transform="rotate(-90 18 ${PLOT.top + PLOT.height / 2})">
+              transform="rotate(-90 20 ${PLOT.top + PLOT.height / 2})">
               P — price per gallon ($)
             </text>`;
 
-    labels.innerHTML = lab;
+    labelsGroup.innerHTML = lab;
   }
 
-  // ---------- Quiz tasks ----------
-  const tasks = [
+  // ---------- Draw lines ----------
+  function lineY(line, q) {
+    return line.a - line.b * q;
+  }
+
+  function renderGraph(config) {
+    let lineHTML = "";
+    let arrowHTML = "";
+
+    config.lines.forEach((line, idx) => {
+      const x1 = sx(0);
+      const y1 = sy(line.a);
+      const x2 = sx(X_MAX);
+      const y2 = sy(line.a - line.b * X_MAX);
+      const color = line.color || (idx === 0 ? "#2563eb" : "#dc2626");
+
+      lineHTML += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"
+                    stroke="${color}" stroke-width="4.5" stroke-linecap="round"></line>`;
+
+      // label near right side
+      const qLabel = Math.min(3.55, X_MAX);
+      const pLabel = lineY(line, qLabel);
+      const lx = sx(qLabel);
+      const ly = sy(pLabel) - 10;
+
+      lineHTML += `<text x="${lx}" y="${ly}" font-size="18" font-weight="800"
+                    fill="${color}">${line.name}</text>`;
+    });
+
+    // optional arrows
+    if (config.arrow) {
+      const a = config.arrow;
+
+      if (a.type === "between") {
+        const q = a.q ?? 1.6;
+        const l1 = config.lines[a.from];
+        const l2 = config.lines[a.to];
+        const x1 = sx(q);
+        const y1 = sy(lineY(l1, q));
+        const x2 = sx(q);
+        const y2 = sy(lineY(l2, q));
+        arrowHTML += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"
+                      stroke="#0f172a" stroke-width="3" marker-end="url(#arrowBlue)"></line>`;
+      }
+
+      if (a.type === "along") {
+        const line = config.lines[a.line];
+        const q1 = a.q1 ?? 0.7;
+        const q2 = a.q2 ?? 2.6;
+        const x1 = sx(q1);
+        const y1 = sy(lineY(line, q1));
+        const x2 = sx(q2);
+        const y2 = sy(lineY(line, q2));
+        arrowHTML += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"
+                      stroke="#0f172a" stroke-width="3" marker-end="url(#arrowBlue)"></line>`;
+        arrowHTML += `<circle cx="${x1}" cy="${y1}" r="5" fill="#0f172a"></circle>`;
+        arrowHTML += `<circle cx="${x2}" cy="${y2}" r="5" fill="#0f172a"></circle>`;
+        arrowHTML += `<text x="${x1 + 8}" y="${y1 - 8}" font-size="16" font-weight="800" fill="#0f172a">A</text>`;
+        arrowHTML += `<text x="${x2 + 8}" y="${y2 - 8}" font-size="16" font-weight="800" fill="#0f172a">B</text>`;
+      }
+    }
+
+    linesGroup.innerHTML = lineHTML;
+    arrowsGroup.innerHTML = arrowHTML;
+  }
+
+  // ---------- Questions ----------
+  const questions = [
     {
-      title: "Fit a linear demand curve",
-      prompt: "Use the two points: Q = 40 gal/day, P = $0.04 and Q = 80 gal/day, P = $0.02. Q is plotted in hundreds, so 40 gal/day = 0.4 and 80 gal/day = 0.8. Fit P = a − bQ.",
-      a: 0.060,
-      b: 0.050,
-      tolA: 0.002,
-      tolB: 0.002
+      title: "Rightward shift vs. movement",
+      prompt: "Compared with D1, D2 represents which change?",
+      config: {
+        lines: [
+          { name: "D1", a: 0.060, b: 0.025, color: "#2563eb" },
+          { name: "D2", a: 0.070, b: 0.025, color: "#dc2626" }
+        ],
+        arrow: { type: "between", from: 0, to: 1, q: 1.6 }
+      },
+      options: [
+        "A decrease in demand — the demand curve shifts left",
+        "An increase in demand — the demand curve shifts right",
+        "An increase in quantity demanded caused by a lower own price",
+        "A decrease in quantity demanded caused by a higher own price"
+      ],
+      correct: 1,
+      explain: "D2 lies to the right of D1: at each price, buyers want a larger quantity. That is an increase in demand, not a movement along a curve."
     },
     {
-      title: "Find the slope from intercept and point",
-      prompt: "A demand curve has price intercept a = $0.07 and passes through Q = 100 gal/day (1.0 hundred), P = $0.05. Set the intercept and slope.",
-      a: 0.070,
-      b: 0.020,
-      tolA: 0.002,
-      tolB: 0.002
+      title: "Normal good and income",
+      prompt: "If buyers' income rises and the good is a normal good, which change is shown?",
+      config: {
+        lines: [
+          { name: "D1", a: 0.060, b: 0.025, color: "#2563eb" },
+          { name: "D2", a: 0.070, b: 0.025, color: "#dc2626" }
+        ],
+        arrow: { type: "between", from: 0, to: 1, q: 1.6 }
+      },
+      options: [
+        "D1 to D2: demand increases",
+        "D2 to D1: demand decreases",
+        "A movement down along D1",
+        "No change in demand"
+      ],
+      correct: 0,
+      explain: "For a normal good, higher income increases demand, shifting the demand curve right from D1 to D2."
     },
     {
-      title: "Demand shifts right",
-      prompt: "Original demand is P = 0.06 − 0.05Q. A rightward demand shift raises the price intercept by $0.01 while the slope stays the same. Set the new line.",
-      a: 0.070,
-      b: 0.050,
-      tolA: 0.002,
-      tolB: 0.002
+      title: "Substitute good",
+      prompt: "If the price of a substitute good rises, which change is shown?",
+      config: {
+        lines: [
+          { name: "D1", a: 0.060, b: 0.025, color: "#2563eb" },
+          { name: "D2", a: 0.070, b: 0.025, color: "#dc2626" }
+        ],
+        arrow: { type: "between", from: 0, to: 1, q: 1.6 }
+      },
+      options: [
+        "D1 to D2: demand increases",
+        "D2 to D1: demand decreases",
+        "A movement up along D1",
+        "A movement down along D1"
+      ],
+      correct: 0,
+      explain: "When a substitute becomes more expensive, buyers switch toward this good, increasing its demand from D1 to D2."
     },
     {
-      title: "Flatter, more elastic demand",
-      prompt: "Set a demand curve with price intercept a = $0.06 and a flatter slope b = $0.08 per hundred gallons/day. In this linear example, flatter means more elastic.",
-      a: 0.060,
-      b: 0.080,
-      tolA: 0.002,
-      tolB: 0.002
+      title: "Complement good",
+      prompt: "If the price of a complementary good falls, which change is shown?",
+      config: {
+        lines: [
+          { name: "D1", a: 0.060, b: 0.025, color: "#2563eb" },
+          { name: "D2", a: 0.070, b: 0.025, color: "#dc2626" }
+        ],
+        arrow: { type: "between", from: 0, to: 1, q: 1.6 }
+      },
+      options: [
+        "D1 to D2: demand increases",
+        "D2 to D1: demand decreases",
+        "A movement up along D1",
+        "A movement down along D1"
+      ],
+      correct: 0,
+      explain: "A cheaper complement makes this good more attractive, increasing demand and shifting the curve right from D1 to D2."
+    },
+    {
+      title: "Movement along the curve",
+      prompt: "The own price falls, moving from A to B on D1. This is best described as:",
+      config: {
+        lines: [
+          { name: "D1", a: 0.060, b: 0.025, color: "#2563eb" }
+        ],
+        arrow: { type: "along", line: 0, q1: 0.7, q2: 2.6 }
+      },
+      options: [
+        "An increase in demand",
+        "A decrease in demand",
+        "An increase in quantity demanded",
+        "A decrease in quantity demanded"
+      ],
+      correct: 2,
+      explain: "A change in the good's own price causes a movement along the same demand curve. From A to B, quantity demanded increases."
+    },
+    {
+      title: "Leftward shift",
+      prompt: "Compared with D1, D2 represents which change?",
+      config: {
+        lines: [
+          { name: "D1", a: 0.070, b: 0.025, color: "#2563eb" },
+          { name: "D2", a: 0.060, b: 0.025, color: "#dc2626" }
+        ],
+        arrow: { type: "between", from: 0, to: 1, q: 1.6 }
+      },
+      options: [
+        "An increase in demand — shift right",
+        "A decrease in demand — shift left",
+        "An increase in quantity demanded",
+        "A decrease in quantity demanded"
+      ],
+      correct: 1,
+      explain: "D2 lies to the left of D1: at each price, buyers want a smaller quantity. That is a decrease in demand."
+    },
+    {
+      title: "Elasticity comparison",
+      prompt: "At a given price, which demand curve is generally more elastic?",
+      config: {
+        lines: [
+          { name: "D1", a: 0.070, b: 0.060, color: "#2563eb" },
+          { name: "D2", a: 0.070, b: 0.020, color: "#dc2626" }
+        ]
+      },
+      options: [
+        "D1 — the steeper curve",
+        "D2 — the flatter curve",
+        "They have the same elasticity at every price",
+        "It is impossible to compare them"
+      ],
+      correct: 1,
+      explain: "A flatter demand curve is generally more elastic at a given price: quantity demanded is more responsive to a price change. D2 is flatter."
+    },
+    {
+      title: "Expected future price",
+      prompt: "Buyers expect the good's price to rise next month. In the current market, demand changes as:",
+      config: {
+        lines: [
+          { name: "D1", a: 0.060, b: 0.025, color: "#2563eb" },
+          { name: "D2", a: 0.070, b: 0.025, color: "#dc2626" }
+        ],
+        arrow: { type: "between", from: 0, to: 1, q: 1.6 }
+      },
+      options: [
+        "D1 to D2: current demand increases",
+        "D2 to D1: current demand decreases",
+        "A movement down along D1",
+        "No change in current demand"
+      ],
+      correct: 0,
+      explain: "If buyers expect a higher future price, they buy more now. Current demand increases, shifting right from D1 to D2."
     }
   ];
 
   let current = 0;
-  let checked = false;
+  let answered = new Array(questions.length).fill(false);
+  let selected = new Array(questions.length).fill(null);
 
-  // ---------- Helpers ----------
-  function clamp(v, min, max) {
-    return Math.min(max, Math.max(min, v));
-  }
+  const qcountEl = document.getElementById("qcount");
+  const qtitleEl = document.getElementById("qtitle");
+  const qpromptEl = document.getElementById("qprompt");
+  const optionsEl = document.getElementById("options");
+  const statusEl = document.getElementById("status");
+  const explainEl = document.getElementById("explain");
+  const prevBtn = document.getElementById("prevBtn");
+  const nextBtn = document.getElementById("nextBtn");
 
-  function getValues() {
-    let a = parseFloat(aNum.value);
-    let b = parseFloat(bNum.value);
-    if (Number.isNaN(a)) a = 0;
-    if (Number.isNaN(b)) b = 0;
-    a = clamp(a, 0, 0.08);
-    b = clamp(b, 0, 0.10);
-    return { a, b };
-  }
+  function loadQuestion() {
+    const q = questions[current];
 
-  function setLine(el, a, b) {
-    el.setAttribute("x1", sx(0));
-    el.setAttribute("y1", sy(a));
-    el.setAttribute("x2", sx(X_MAX));
-    el.setAttribute("y2", sy(a - b * X_MAX));
-  }
+    qcountEl.textContent = `Question ${current + 1} of ${questions.length}`;
+    qtitleEl.textContent = q.title;
+    qpromptEl.textContent = q.prompt;
 
-  function updateGraph() {
-    const { a, b } = getValues();
+    renderGraph(q.config);
 
-    setLine(currentLine, a, b);
-    equationEl.textContent = `P = ${a.toFixed(3)} − ${b.toFixed(3)}·Q`;
+    optionsEl.innerHTML = "";
 
-    if (checked) {
-      const t = tasks[current];
-      targetLine.style.display = "";
-      setLine(targetLine, t.a, t.b);
+    q.options.forEach((opt, idx) => {
+      const label = document.createElement("label");
+      label.className = "option";
+      label.innerHTML = `
+        <input type="radio" name="answer" value="${idx}">
+        <span>${opt}</span>
+      `;
+      optionsEl.appendChild(label);
+    });
+
+    const radios = optionsEl.querySelectorAll('input[type="radio"]');
+
+    if (answered[current]) {
+      radios.forEach(r => {
+        r.disabled = true;
+        r.parentElement.classList.add("disabled");
+      });
+
+      const chosen = selected[current];
+      const correct = q.correct;
+
+      radios.forEach((r, idx) => {
+        if (idx === correct) r.parentElement.classList.add("correct");
+        if (idx === chosen && idx !== correct) r.parentElement.classList.add("wrong");
+      });
+
+      showFeedback(chosen);
     } else {
-      targetLine.style.display = "none";
-    }
-  }
+      radios.forEach(r => {
+        r.addEventListener("change", () => {
+          const chosen = Number(r.value);
+          answered[current] = true;
+          selected[current] = chosen;
 
-  function isCorrectNow() {
-    const { a, b } = getValues();
-    const t = tasks[current];
-    return Math.abs(a - t.a) <= t.tolA && Math.abs(b - t.b) <= t.tolB;
-  }
+          radios.forEach(x => {
+            x.disabled = true;
+            x.parentElement.classList.add("disabled");
+          });
 
-  function renderFeedback() {
-    if (!checked) {
+          radios.forEach((x, idx) => {
+            if (idx === q.correct) x.parentElement.classList.add("correct");
+            if (idx === chosen && idx !== q.correct) x.parentElement.classList.add("wrong");
+          });
+
+          showFeedback(chosen);
+        });
+      });
+
       statusEl.className = "status";
-      statusEl.textContent = "Set a and b, then press Check Answer.";
-      nextBtn.disabled = true;
-      return;
+      statusEl.textContent = "Select an option to auto-check.";
+      explainEl.style.display = "none";
     }
 
-    const ok = isCorrectNow();
+    prevBtn.disabled = current === 0;
+    nextBtn.disabled = !answered[current];
+    nextBtn.textContent = current === questions.length - 1 ? "Finish" : "Next Question";
+  }
 
-    if (ok) {
-      statusEl.className = "status ok";
-      statusEl.textContent = "✅ Correct. Your line matches the target demand curve.";
-      nextBtn.disabled = false;
-    } else {
-      statusEl.className = "status bad";
-      statusEl.textContent = "❌ Not yet. The dashed green line is the target. Adjust a and b, then check again.";
-      nextBtn.disabled = true;
+  function showFeedback(chosen) {
+    const q = questions[current];
+    const ok = chosen === q.correct;
+
+    statusEl.className = "status " + (ok ? "ok" : "bad");
+    statusEl.textContent = ok
+      ? "✅ Correct."
+      : "❌ Not quite. The correct option is highlighted.";
+
+    explainEl.style.display = "block";
+    explainEl.textContent = q.explain;
+
+    nextBtn.disabled = false;
+  }
+
+  prevBtn.addEventListener("click", () => {
+    if (current > 0) {
+      current--;
+      loadQuestion();
     }
-  }
-
-  function onInput() {
-    updateGraph();
-    if (checked) renderFeedback();
-  }
-
-  // ---------- Sync sliders and number inputs ----------
-  aRange.addEventListener("input", () => {
-    aNum.value = Number(aRange.value).toFixed(3);
-    onInput();
-  });
-
-  aNum.addEventListener("input", () => {
-    let v = parseFloat(aNum.value);
-    if (Number.isNaN(v)) v = 0;
-    v = clamp(v, 0, 0.08);
-    aRange.value = v;
-    onInput();
-  });
-
-  bRange.addEventListener("input", () => {
-    bNum.value = Number(bRange.value).toFixed(3);
-    onInput();
-  });
-
-  bNum.addEventListener("input", () => {
-    let v = parseFloat(bNum.value);
-    if (Number.isNaN(v)) v = 0;
-    v = clamp(v, 0, 0.10);
-    bRange.value = v;
-    onInput();
-  });
-
-  // ---------- Load question ----------
-  function loadTask() {
-    const t = tasks[current];
-    qcountEl.textContent = `Question ${current + 1} of ${tasks.length}`;
-    qtitleEl.textContent = t.title;
-    qpromptEl.textContent = t.prompt;
-
-    // start each question at a neutral line
-    aRange.value = 0.03;
-    aNum.value = "0.030";
-    bRange.value = 0.02;
-    bNum.value = "0.020";
-
-    checked = false;
-    targetLine.style.display = "none";
-    nextBtn.disabled = true;
-
-    updateGraph();
-    renderFeedback();
-  }
-
-  // ---------- Buttons ----------
-  checkBtn.addEventListener("click", () => {
-    checked = true;
-    updateGraph();
-    renderFeedback();
-  });
-
-  resetBtn.addEventListener("click", () => {
-    aRange.value = 0.03;
-    aNum.value = "0.030";
-    bRange.value = 0.02;
-    bNum.value = "0.020";
-    onInput();
   });
 
   nextBtn.addEventListener("click", () => {
-    if (current < tasks.length - 1) {
+    if (!answered[current]) return;
+
+    if (current < questions.length - 1) {
       current++;
-      loadTask();
+      loadQuestion();
     } else {
+      const score = questions.reduce((sum, q, idx) => {
+        return sum + (selected[idx] === q.correct ? 1 : 0);
+      }, 0);
+
       statusEl.className = "status ok";
-      statusEl.textContent = "🎉 All questions complete. You can review any question by refreshing the page.";
+      statusEl.textContent = `🎉 Finished. Score: ${score} / ${questions.length}.`;
+      explainEl.style.display = "block";
+      explainEl.textContent = "You can use Previous to review your answers.";
       nextBtn.disabled = true;
     }
   });
 
-  // ---------- Init ----------
   buildGraph();
-  loadTask();
+  loadQuestion();
 </script>
 </body>
 </html>
