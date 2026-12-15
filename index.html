@@ -3,151 +3,106 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Demand Curve Comparison MC Tester</title>
+<title>Demand Curve Traps — Graph MC Tester</title>
 <style>
   :root{
-    --bg:#f8fafc;
-    --card:#ffffff;
-    --ink:#0f172a;
-    --muted:#64748b;
-    --line:#e2e8f0;
-    --blue:#2563eb;
-    --red:#dc2626;
-    --green:#16a34a;
-    --amber:#d97706;
+    --bg:#f8fafc; --card:#ffffff; --ink:#0f172a; --muted:#64748b;
+    --line:#e2e8f0; --blue:#2563eb; --red:#dc2626; --green:#16a34a;
+    --grey:#94a3b8;
   }
   *{box-sizing:border-box}
   body{
     margin:0;
-    font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
-    background:var(--bg);
-    color:var(--ink);
-    line-height:1.45;
+    font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;
+    background:var(--bg); color:var(--ink); line-height:1.45;
   }
-  .page{max-width:1180px;margin:0 auto;padding:24px 16px 48px}
-  header{margin-bottom:18px}
+  .page{max-width:1200px;margin:0 auto;padding:24px 16px 56px}
+  header{margin-bottom:16px}
   h1{font-size:clamp(24px,3vw,34px);margin:0 0 6px}
   .subtitle{color:var(--muted);margin:0}
   .layout{
-    display:grid;
-    grid-template-columns:1.15fr .85fr;
-    gap:18px;
-    align-items:start;
+    display:grid; grid-template-columns:1.15fr .85fr;
+    gap:18px; align-items:start;
   }
-  @media(max-width:900px){.layout{grid-template-columns:1fr}}
+  @media(max-width:920px){.layout{grid-template-columns:1fr}}
   .card{
-    background:var(--card);
-    border:1px solid var(--line);
-    border-radius:16px;
-    box-shadow:0 6px 20px rgba(15,23,42,.06);
+    background:var(--card); border:1px solid var(--line);
+    border-radius:16px; box-shadow:0 6px 20px rgba(15,23,42,.06);
     padding:16px;
   }
   .graph-card{padding:12px}
   svg{width:100%;height:auto;display:block;background:#fff;border-radius:12px}
   .qcount{
-    font-size:13px;
-    color:var(--muted);
-    font-weight:800;
-    text-transform:uppercase;
-    letter-spacing:.04em;
-    margin-bottom:8px;
+    font-size:13px;color:var(--muted);font-weight:800;
+    text-transform:uppercase;letter-spacing:.04em;margin-bottom:8px;
   }
   .prompt-box{
-    background:#eff6ff;
-    border:1px solid #bfdbfe;
-    border-radius:12px;
-    padding:12px 14px;
-    margin-bottom:14px;
+    background:#eff6ff;border:1px solid #bfdbfe;border-radius:12px;
+    padding:12px 14px;margin-bottom:12px;
   }
   .prompt-box h2{font-size:17px;margin:0 0 6px}
   .prompt-box p{margin:0;color:#1e3a8a}
   .options{display:grid;gap:10px;margin-top:12px}
   .option{
-    display:flex;
-    gap:10px;
-    align-items:flex-start;
-    border:1px solid #cbd5e1;
-    border-radius:12px;
-    padding:10px 12px;
-    cursor:pointer;
-    background:#fff;
-    transition:.15s ease;
+    display:flex;gap:10px;align-items:flex-start;
+    border:1px solid #cbd5e1;border-radius:12px;
+    padding:10px 12px;cursor:pointer;background:#fff;transition:.15s;
   }
   .option:hover{background:#f8fafc}
   .option input{margin-top:3px;accent-color:var(--blue)}
-  .option.correct{
-    background:#dcfce7;
-    border-color:#86efac;
-    color:#166534;
-  }
-  .option.wrong{
-    background:#fee2e2;
-    border-color:#fca5a5;
-    color:#991b1b;
-  }
+  .option.correct{background:#dcfce7;border-color:#86efac;color:#166534}
+  .option.wrong{background:#fee2e2;border-color:#fca5a5;color:#991b1b}
   .option.disabled{cursor:default}
   .status{
-    margin-top:14px;
-    padding:11px 12px;
-    border-radius:12px;
-    border:1px solid var(--line);
-    background:#f1f5f9;
-    color:#334155;
-    font-weight:650;
+    margin-top:14px;padding:11px 12px;border-radius:12px;
+    border:1px solid var(--line);background:#f1f5f9;
+    color:#334155;font-weight:650;
   }
   .status.ok{background:#dcfce7;border-color:#86efac;color:#166534}
   .status.bad{background:#fee2e2;border-color:#fca5a5;color:#991b1b}
   .explain{
-    margin-top:10px;
-    padding:11px 12px;
-    border-radius:12px;
-    background:#fffbeb;
-    border:1px solid #fde68a;
-    color:#78350f;
-    font-size:14px;
+    margin-top:10px;padding:11px 12px;border-radius:12px;
+    background:#fffbeb;border:1px solid #fde68a;color:#78350f;font-size:14px;
   }
   .btn-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
   button{
-    border:0;
-    border-radius:11px;
-    padding:10px 14px;
-    font-weight:750;
-    font-size:15px;
-    cursor:pointer;
+    border:0;border-radius:11px;padding:10px 14px;
+    font-weight:750;font-size:15px;cursor:pointer;
   }
   button:disabled{opacity:.45;cursor:not-allowed}
   .primary{background:var(--blue);color:#fff}
   .secondary{background:#e2e8f0;color:#0f172a}
   .success{background:var(--green);color:#fff}
   .legend{
-    display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--muted);
-    margin-top:8px;
+    display:flex;gap:16px;flex-wrap:wrap;font-size:13px;
+    color:var(--muted);margin-top:8px;
   }
   .legend span{display:inline-flex;align-items:center;gap:6px}
   .swatch{display:inline-block;width:28px;height:0;border-top:4px solid var(--blue)}
   .swatch.red{border-top-color:var(--red)}
+  .swatch.grey{border-top-color:var(--grey)}
   .hint{color:var(--muted);font-size:13px;margin-top:10px}
 </style>
 </head>
 <body>
 <div class="page">
   <header>
-    <h1>Demand Curve Comparison — MC Graph Tester</h1>
-    <p class="subtitle">Compare the two demand curves. Choose the best economic interpretation; answers auto-verify.</p>
+    <h1>Demand Curve Traps — Graph MC Tester</h1>
+    <p class="subtitle">Each question has its own graph. Read the curves carefully — many options are deliberate traps. Answers auto-verify on selection.</p>
   </header>
 
   <div class="layout">
     <section class="card graph-card">
-      <svg id="graph" viewBox="0 0 760 440" role="img" aria-label="Demand curve comparison graph">
+      <svg id="graph" viewBox="0 0 760 440" role="img" aria-label="Demand curve graph">
         <defs>
           <clipPath id="plotClip">
             <rect x="80" y="30" width="620" height="330"></rect>
           </clipPath>
-          <marker id="arrowBlue" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
-            <path d="M0,0 L8,3 L0,6 Z" fill="#2563eb"></path>
+          <marker id="arrow" markerWidth="11" markerHeight="11" refX="8" refY="3.5" orient="auto">
+            <path d="M0,0 L8,3.5 L0,7 Z" fill="#0f172a"></path>
           </marker>
-          <marker id="arrowRed" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
-            <path d="M0,0 L8,3 L0,6 Z" fill="#dc2626"></path>
+          <marker id="arrowBlue" markerWidth="11" markerHeight="11" refX="8" refY="3.5" orient="auto">
+            <path d="M0,0 L8,3.5 L0,7 Z" fill="#2563eb"></path>
           </marker>
         </defs>
 
@@ -157,6 +112,7 @@
         <g clip-path="url(#plotClip)">
           <g id="lines"></g>
           <g id="arrows"></g>
+          <g id="points"></g>
         </g>
 
         <g id="labels"></g>
@@ -165,12 +121,13 @@
       <div class="legend">
         <span><i class="swatch"></i> D1</span>
         <span><i class="swatch red"></i> D2</span>
+        <span><i class="swatch grey"></i> Alternative curve</span>
       </div>
-      <p class="hint">The graph compares demand curves. Questions test economic interpretation, not exact plotting.</p>
+      <p class="hint">Graph changes with every question. Q is in hundreds of gallons/day; P is $/gallon.</p>
     </section>
 
     <section class="card">
-      <div class="qcount" id="qcount">Question 1 of 8</div>
+      <div class="qcount" id="qcount">Question 1 of 18</div>
 
       <div class="prompt-box">
         <h2 id="qtitle">Question title</h2>
@@ -184,7 +141,8 @@
 
       <div class="btn-row">
         <button class="secondary" id="prevBtn">Previous</button>
-        <button class="success" id="nextBtn">Next Question</button>
+        <button class="success" id="nextBtn">Next</button>
+        <button class="primary" id="restartBtn" style="display:none">Restart Quiz</button>
       </div>
     </section>
   </div>
@@ -193,8 +151,8 @@
 <script>
   // ---------- Graph geometry ----------
   const PLOT = { left: 80, top: 30, width: 620, height: 330 };
-  const X_MAX = 4.0;   // Q in hundreds of gallons/day
-  const Y_MAX = 0.08;  // P in $/gal
+  const X_MAX = 4.0;   // hundreds of gallons/day
+  const Y_MAX = 0.08;  // $/gal
 
   const sx = q => PLOT.left + (q / X_MAX) * PLOT.width;
   const sy = p => PLOT.top + (1 - p / Y_MAX) * PLOT.height;
@@ -203,24 +161,22 @@
   const axes = document.getElementById("axes");
   const linesGroup = document.getElementById("lines");
   const arrowsGroup = document.getElementById("arrows");
+  const pointsGroup = document.getElementById("points");
   const labelsGroup = document.getElementById("labels");
 
-  // ---------- Static graph ----------
+  // ---------- Static grid/axes ----------
   function buildGraph() {
     let g = "";
-
-    for (let q = 0; q <= X_MAX + 0.0001; q += 0.5) {
+    for (let q = 0; q <= X_MAX + 1e-6; q += 0.5) {
       const x = sx(q);
       g += `<line x1="${x}" y1="${PLOT.top}" x2="${x}" y2="${PLOT.top + PLOT.height}"
               stroke="#e2e8f0" stroke-width="1"/>`;
     }
-
-    for (let p = 0; p <= Y_MAX + 0.0001; p += 0.01) {
+    for (let p = 0; p <= Y_MAX + 1e-6; p += 0.01) {
       const y = sy(p);
       g += `<line x1="${PLOT.left}" y1="${y}" x2="${PLOT.left + PLOT.width}" y2="${y}"
               stroke="#e2e8f0" stroke-width="1"/>`;
     }
-
     grid.innerHTML = g;
 
     axes.innerHTML = `
@@ -231,17 +187,14 @@
     `;
 
     let lab = "";
-
-    for (let q = 0; q <= X_MAX + 0.0001; q += 0.5) {
+    for (let q = 0; q <= X_MAX + 1e-6; q += 0.5) {
       lab += `<text x="${sx(q)}" y="${PLOT.top + PLOT.height + 22}"
                 font-size="12" text-anchor="middle" fill="#334155">${q.toFixed(1)}</text>`;
     }
-
-    for (let p = 0; p <= Y_MAX + 0.0001; p += 0.01) {
+    for (let p = 0; p <= Y_MAX + 1e-6; p += 0.01) {
       lab += `<text x="${PLOT.left - 10}" y="${sy(p) + 4}"
                 font-size="12" text-anchor="end" fill="#334155">${p.toFixed(2)}</text>`;
     }
-
     lab += `<text x="${PLOT.left + PLOT.width / 2}" y="${PLOT.top + PLOT.height + 46}"
               font-size="14" font-weight="700" text-anchor="middle" fill="#0f172a">
               Q — hundreds of gallons/day
@@ -251,233 +204,500 @@
               transform="rotate(-90 20 ${PLOT.top + PLOT.height / 2})">
               P — price per gallon ($)
             </text>`;
-
     labelsGroup.innerHTML = lab;
   }
 
-  // ---------- Draw lines ----------
-  function lineY(line, q) {
-    return line.a - line.b * q;
+  // ---------- Helpers ----------
+  const lineP = (line, q) => line.a - line.b * q;
+
+  function intersect(l1, l2) {
+    if (Math.abs(l1.b - l2.b) < 1e-9) return null;
+    const q = (l1.a - l2.a) / (l1.b - l2.b);
+    const p = l1.a - l1.b * q;
+    if (q < 0 || q > X_MAX || p < 0 || p > Y_MAX) return null;
+    return { q, p };
   }
 
+  // ---------- Render a question's graph ----------
   function renderGraph(config) {
+    const lines = config.lines;
     let lineHTML = "";
     let arrowHTML = "";
+    let pointHTML = "";
 
-    config.lines.forEach((line, idx) => {
+    // Optional horizontal reference line (same price comparison)
+    if (config.hLine) {
+      const y = sy(config.hLine.p);
+      lineHTML += `<line x1="${PLOT.left}" y1="${y}" x2="${PLOT.left + PLOT.width}" y2="${y}"
+                    stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="6 6"/>`;
+      lineHTML += `<text x="${PLOT.left + PLOT.width - 6}" y="${y - 7}"
+                    text-anchor="end" font-size="12" fill="#64748b">${config.hLine.label}</text>`;
+    }
+
+    // Draw lines
+    lines.forEach((line, idx) => {
+      const color = line.color || (idx === 0 ? "#2563eb" : "#dc2626");
       const x1 = sx(0);
       const y1 = sy(line.a);
       const x2 = sx(X_MAX);
-      const y2 = sy(line.a - line.b * X_MAX);
-      const color = line.color || (idx === 0 ? "#2563eb" : "#dc2626");
+      const y2 = sy(lineP(line, X_MAX));
 
       lineHTML += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"
                     stroke="${color}" stroke-width="4.5" stroke-linecap="round"></line>`;
 
-      // label near right side
-      const qLabel = Math.min(3.55, X_MAX);
-      const pLabel = lineY(line, qLabel);
-      const lx = sx(qLabel);
-      const ly = sy(pLabel) - 10;
+      const lq = line.labelQ ?? 3.0;
+      const lp = lineP(line, lq);
+      const lx = sx(lq);
+      const ly = sy(lp) + (line.labelDy ?? 0);
 
-      lineHTML += `<text x="${lx}" y="${ly}" font-size="18" font-weight="800"
-                    fill="${color}">${line.name}</text>`;
+      lineHTML += `<text x="${lx}" y="${ly}" font-size="${line.labelSize ?? 18}"
+                    font-weight="800" fill="${color}">${line.name}</text>`;
     });
 
-    // optional arrows
-    if (config.arrow) {
-      const a = config.arrow;
-
+    // Arrows
+    (config.arrows || []).forEach(a => {
       if (a.type === "between") {
-        const q = a.q ?? 1.6;
-        const l1 = config.lines[a.from];
-        const l2 = config.lines[a.to];
-        const x1 = sx(q);
-        const y1 = sy(lineY(l1, q));
-        const x2 = sx(q);
-        const y2 = sy(lineY(l2, q));
-        arrowHTML += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"
-                      stroke="#0f172a" stroke-width="3" marker-end="url(#arrowBlue)"></line>`;
+        const q = a.q ?? 1.5;
+        const l1 = lines[a.from];
+        const l2 = lines[a.to];
+        const x = sx(q);
+        const y1 = sy(lineP(l1, q));
+        const y2 = sy(lineP(l2, q));
+        arrowHTML += `<line x1="${x}" y1="${y1}" x2="${x}" y2="${y2}"
+                        stroke="#0f172a" stroke-width="3.2" marker-end="url(#arrow)"></line>`;
       }
 
       if (a.type === "along") {
-        const line = config.lines[a.line];
-        const q1 = a.q1 ?? 0.7;
-        const q2 = a.q2 ?? 2.6;
-        const x1 = sx(q1);
-        const y1 = sy(lineY(line, q1));
-        const x2 = sx(q2);
-        const y2 = sy(lineY(line, q2));
+        const line = lines[a.line ?? 0];
+        const q1 = a.q1;
+        const q2 = a.q2;
+        const x1 = sx(q1), y1 = sy(lineP(line, q1));
+        const x2 = sx(q2), y2 = sy(lineP(line, q2));
+
         arrowHTML += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"
-                      stroke="#0f172a" stroke-width="3" marker-end="url(#arrowBlue)"></line>`;
-        arrowHTML += `<circle cx="${x1}" cy="${y1}" r="5" fill="#0f172a"></circle>`;
-        arrowHTML += `<circle cx="${x2}" cy="${y2}" r="5" fill="#0f172a"></circle>`;
-        arrowHTML += `<text x="${x1 + 8}" y="${y1 - 8}" font-size="16" font-weight="800" fill="#0f172a">A</text>`;
-        arrowHTML += `<text x="${x2 + 8}" y="${y2 - 8}" font-size="16" font-weight="800" fill="#0f172a">B</text>`;
+                        stroke="#0f172a" stroke-width="3.2" marker-end="url(#arrow)"></line>`;
+        arrowHTML += `<circle cx="${x1}" cy="${y1}" r="5.5" fill="#0f172a"></circle>`;
+        arrowHTML += `<circle cx="${x2}" cy="${y2}" r="5.5" fill="#0f172a"></circle>`;
+        arrowHTML += `<text x="${x1 + 10}" y="${y1 - 10}" font-size="17"
+                        font-weight="800" fill="#0f172a">${a.labelStart ?? "A"}</text>`;
+        arrowHTML += `<text x="${x2 + 10}" y="${y2 - 10}" font-size="17"
+                        font-weight="800" fill="#0f172a">${a.labelEnd ?? "B"}</text>`;
+      }
+    });
+
+    // Marked intersection
+    if (config.markCross && lines.length >= 2) {
+      const pt = intersect(lines[0], lines[1]);
+      if (pt) {
+        pointHTML += `<circle cx="${sx(pt.q)}" cy="${sy(pt.p)}" r="6.5"
+                        fill="#fff" stroke="#0f172a" stroke-width="3"></circle>`;
+        pointHTML += `<text x="${sx(pt.q) + 11}" y="${sy(pt.p) - 10}"
+                        font-size="13" font-weight="700" fill="#0f172a">intersection</text>`;
       }
     }
 
+    // Points
+    (config.points || []).forEach(pt => {
+      const x = sx(pt.q);
+      const y = sy(pt.p);
+      const color = pt.color || "#0f172a";
+      pointHTML += `<circle cx="${x}" cy="${y}" r="6.5"
+                      fill="#fff" stroke="${color}" stroke-width="3"></circle>`;
+      if (pt.label) {
+        pointHTML += `<text x="${x + (pt.dx ?? 10)}" y="${y + (pt.dy ?? -10)}"
+                        font-size="16" font-weight="800" fill="${color}">${pt.label}</text>`;
+      }
+    });
+
     linesGroup.innerHTML = lineHTML;
     arrowsGroup.innerHTML = arrowHTML;
+    pointsGroup.innerHTML = pointHTML;
   }
 
-  // ---------- Questions ----------
+  // ---------- Questions (each graph is different) ----------
   const questions = [
+    // 1. Movement down along the curve
     {
-      title: "Rightward shift vs. movement",
-      prompt: "Compared with D1, D2 represents which change?",
+      title: "Trap: movement or shift?",
+      prompt: "The good's own price falls. Quantity demanded rises from A to B. Which statement is correct?",
       config: {
-        lines: [
-          { name: "D1", a: 0.060, b: 0.025, color: "#2563eb" },
-          { name: "D2", a: 0.070, b: 0.025, color: "#dc2626" }
-        ],
-        arrow: { type: "between", from: 0, to: 1, q: 1.6 }
+        lines: [{ name: "D1", a: 0.06, b: 0.02, color: "#2563eb", labelQ: 3.0 }],
+        arrows: [{ type: "along", line: 0, q1: 0.6, q2: 2.4, labelStart: "A", labelEnd: "B" }]
       },
       options: [
-        "A decrease in demand — the demand curve shifts left",
-        "An increase in demand — the demand curve shifts right",
-        "An increase in quantity demanded caused by a lower own price",
-        "A decrease in quantity demanded caused by a higher own price"
+        "Demand increases — the demand curve shifts right",
+        "Demand decreases — the demand curve shifts left",
+        "Quantity demanded increases — a movement down along D1",
+        "Quantity demanded decreases — a movement up along D1"
       ],
-      correct: 1,
-      explain: "D2 lies to the right of D1: at each price, buyers want a larger quantity. That is an increase in demand, not a movement along a curve."
+      correct: 2,
+      explain: "A change in the good's own price never shifts demand. It causes a movement along the same curve. From A to B, price is lower and quantity demanded is higher."
     },
+
+    // 2. Right shift: normal good income rises
     {
       title: "Normal good and income",
-      prompt: "If buyers' income rises and the good is a normal good, which change is shown?",
+      prompt: "Buyers' income rises, and the good is a normal good. Which change does the graph show?",
       config: {
         lines: [
-          { name: "D1", a: 0.060, b: 0.025, color: "#2563eb" },
-          { name: "D2", a: 0.070, b: 0.025, color: "#dc2626" }
+          { name: "D1", a: 0.06, b: 0.02, color: "#2563eb", labelQ: 3.0 },
+          { name: "D2", a: 0.07, b: 0.02, color: "#dc2626", labelQ: 3.0 }
         ],
-        arrow: { type: "between", from: 0, to: 1, q: 1.6 }
+        arrows: [{ type: "between", from: 0, to: 1, q: 1.5 }]
       },
       options: [
         "D1 to D2: demand increases",
         "D2 to D1: demand decreases",
         "A movement down along D1",
-        "No change in demand"
+        "A movement up along D1"
       ],
       correct: 0,
-      explain: "For a normal good, higher income increases demand, shifting the demand curve right from D1 to D2."
+      explain: "For a normal good, higher income increases demand at every price. The demand curve shifts right from D1 to D2."
     },
+
+    // 3. Left shift: substitute price falls
     {
-      title: "Substitute good",
-      prompt: "If the price of a substitute good rises, which change is shown?",
+      title: "Substitute good trap",
+      prompt: "The price of a substitute good falls. What happens in this market?",
       config: {
         lines: [
-          { name: "D1", a: 0.060, b: 0.025, color: "#2563eb" },
-          { name: "D2", a: 0.070, b: 0.025, color: "#dc2626" }
+          { name: "D1", a: 0.07, b: 0.02, color: "#2563eb", labelQ: 3.0 },
+          { name: "D2", a: 0.06, b: 0.02, color: "#dc2626", labelQ: 3.0 }
         ],
-        arrow: { type: "between", from: 0, to: 1, q: 1.6 }
+        arrows: [{ type: "between", from: 0, to: 1, q: 1.5 }]
       },
       options: [
-        "D1 to D2: demand increases",
-        "D2 to D1: demand decreases",
-        "A movement up along D1",
-        "A movement down along D1"
-      ],
-      correct: 0,
-      explain: "When a substitute becomes more expensive, buyers switch toward this good, increasing its demand from D1 to D2."
-    },
-    {
-      title: "Complement good",
-      prompt: "If the price of a complementary good falls, which change is shown?",
-      config: {
-        lines: [
-          { name: "D1", a: 0.060, b: 0.025, color: "#2563eb" },
-          { name: "D2", a: 0.070, b: 0.025, color: "#dc2626" }
-        ],
-        arrow: { type: "between", from: 0, to: 1, q: 1.6 }
-      },
-      options: [
-        "D1 to D2: demand increases",
-        "D2 to D1: demand decreases",
-        "A movement up along D1",
-        "A movement down along D1"
-      ],
-      correct: 0,
-      explain: "A cheaper complement makes this good more attractive, increasing demand and shifting the curve right from D1 to D2."
-    },
-    {
-      title: "Movement along the curve",
-      prompt: "The own price falls, moving from A to B on D1. This is best described as:",
-      config: {
-        lines: [
-          { name: "D1", a: 0.060, b: 0.025, color: "#2563eb" }
-        ],
-        arrow: { type: "along", line: 0, q1: 0.7, q2: 2.6 }
-      },
-      options: [
-        "An increase in demand",
-        "A decrease in demand",
-        "An increase in quantity demanded",
-        "A decrease in quantity demanded"
-      ],
-      correct: 2,
-      explain: "A change in the good's own price causes a movement along the same demand curve. From A to B, quantity demanded increases."
-    },
-    {
-      title: "Leftward shift",
-      prompt: "Compared with D1, D2 represents which change?",
-      config: {
-        lines: [
-          { name: "D1", a: 0.070, b: 0.025, color: "#2563eb" },
-          { name: "D2", a: 0.060, b: 0.025, color: "#dc2626" }
-        ],
-        arrow: { type: "between", from: 0, to: 1, q: 1.6 }
-      },
-      options: [
-        "An increase in demand — shift right",
-        "A decrease in demand — shift left",
-        "An increase in quantity demanded",
-        "A decrease in quantity demanded"
+        "Demand increases — shift right",
+        "Demand decreases — shift left from D1 to D2",
+        "Quantity demanded increases — movement down along D1",
+        "Quantity demanded decreases — movement up along D1"
       ],
       correct: 1,
-      explain: "D2 lies to the left of D1: at each price, buyers want a smaller quantity. That is a decrease in demand."
+      explain: "A cheaper substitute makes buyers switch away from this good. Demand for this good decreases, shifting left from D1 to D2."
     },
+
+    // 4. Which cause fits a left shift?
     {
-      title: "Elasticity comparison",
-      prompt: "At a given price, which demand curve is generally more elastic?",
+      title: "Which cause fits this shift?",
+      prompt: "The graph shows D1 shifting left to D2. Which cause is consistent with this shift?",
       config: {
         lines: [
-          { name: "D1", a: 0.070, b: 0.060, color: "#2563eb" },
-          { name: "D2", a: 0.070, b: 0.020, color: "#dc2626" }
+          { name: "D1", a: 0.065, b: 0.02, color: "#2563eb", labelQ: 3.0 },
+          { name: "D2", a: 0.055, b: 0.02, color: "#dc2626", labelQ: 3.0 }
+        ],
+        arrows: [{ type: "between", from: 0, to: 1, q: 1.5 }]
+      },
+      options: [
+        "The price of a complementary good rises",
+        "The price of a substitute good rises",
+        "Buyers' income rises and the good is normal",
+        "The number of buyers increases"
+      ],
+      correct: 0,
+      explain: "A left shift means demand decreased. A higher price for a complement reduces demand for this good. The other options would shift demand right."
+    },
+
+    // 5. Same intercept, different slopes — elasticity trap
+    {
+      title: "Trap: same elasticity at the same price?",
+      prompt: "D1 and D2 share the same vertical intercept and are both linear. At P = $0.04, which statement is true?",
+      config: {
+        lines: [
+          { name: "D1", a: 0.06, b: 0.02, color: "#2563eb", labelQ: 2.6 },
+          { name: "D2", a: 0.06, b: 0.06, color: "#dc2626", labelQ: 0.85 }
+        ],
+        hLine: { p: 0.04, label: "P = $0.04" },
+        points: [
+          { q: 1.0, p: 0.04, color: "#2563eb" },
+          { q: 0.3333, p: 0.04, color: "#dc2626" }
         ]
       },
       options: [
-        "D1 — the steeper curve",
-        "D2 — the flatter curve",
-        "They have the same elasticity at every price",
-        "It is impossible to compare them"
+        "D2 is more elastic at $0.04 because its slope is steeper",
+        "D1 is more elastic at $0.04 because its slope is flatter",
+        "Both curves have the same elasticity at $0.04",
+        "Only D1 has a positive elasticity"
       ],
-      correct: 1,
-      explain: "A flatter demand curve is generally more elastic at a given price: quantity demanded is more responsive to a price change. D2 is flatter."
+      correct: 2,
+      explain: "For linear demand P = a − bQ, |E| = P/(a − P). It depends on P and the vertical intercept a only — not on the slope b. Since both curves share a = 0.06, at P = 0.04 both have |E| = 0.04/0.02 = 2."
     },
+
+    // 6. Intersecting curves: elasticity at intersection
     {
-      title: "Expected future price",
-      prompt: "Buyers expect the good's price to rise next month. In the current market, demand changes as:",
+      title: "Trap: elasticity at the intersection",
+      prompt: "D1 and D2 intersect at the point marked. At that intersection, which statement is correct?",
       config: {
         lines: [
-          { name: "D1", a: 0.060, b: 0.025, color: "#2563eb" },
-          { name: "D2", a: 0.070, b: 0.025, color: "#dc2626" }
+          { name: "D1 (steep)", a: 0.07, b: 0.04, color: "#2563eb", labelQ: 1.15, labelSize: 15 },
+          { name: "D2 (flat)", a: 0.06, b: 0.01, color: "#dc2626", labelQ: 3.5, labelSize: 15 }
         ],
-        arrow: { type: "between", from: 0, to: 1, q: 1.6 }
+        markCross: true
       },
       options: [
-        "D1 to D2: current demand increases",
-        "D2 to D1: current demand decreases",
-        "A movement down along D1",
+        "D1 is more elastic at the intersection because it is steeper",
+        "D2 is more elastic at the intersection because it is flatter",
+        "They have identical elasticity because P and Q are equal there",
+        "Elasticity cannot be compared without knowing the slope units"
+      ],
+      correct: 1,
+      explain: "At the same P and Q, |E| = (P/Q)·(1/|slope|). The flatter curve has the smaller |slope|, so it has the larger elasticity. Equal P and Q do not imply equal elasticity."
+    },
+
+    // 7. Expected future price rises
+    {
+      title: "Trap: expected future price",
+      prompt: "Buyers expect the good's price to be higher next month. What happens to current demand?",
+      config: {
+        lines: [
+          { name: "D1", a: 0.055, b: 0.02, color: "#2563eb", labelQ: 3.0 },
+          { name: "D2", a: 0.065, b: 0.02, color: "#dc2626", labelQ: 3.0 }
+        ],
+        arrows: [{ type: "between", from: 0, to: 1, q: 1.5 }]
+      },
+      options: [
+        "Current demand increases — shift right",
+        "Current demand decreases — shift left",
+        "Quantity demanded increases — movement down along D1",
         "No change in current demand"
       ],
       correct: 0,
       explain: "If buyers expect a higher future price, they buy more now. Current demand increases, shifting right from D1 to D2."
+    },
+
+    // 8. Inferior good, income rises
+    {
+      title: "Inferior good trap",
+      prompt: "Buyers' income rises, and the good is an inferior good. Which curve represents the new demand?",
+      config: {
+        lines: [
+          { name: "D1", a: 0.07, b: 0.02, color: "#2563eb", labelQ: 3.0 },
+          { name: "D2", a: 0.06, b: 0.02, color: "#dc2626", labelQ: 3.0 }
+        ],
+        arrows: [{ type: "between", from: 0, to: 1, q: 1.5 }]
+      },
+      options: [
+        "Demand shifts left to D2",
+        "Demand shifts right to D2",
+        "Movement down along D1",
+        "No shift; only quantity demanded changes"
+      ],
+      correct: 0,
+      explain: "For an inferior good, higher income reduces demand. The demand curve shifts left, from D1 to D2."
+    },
+
+    // 9. Shift shown: which cause? (price of good itself trap)
+    {
+      title: "Trap: price of the good itself?",
+      prompt: "The graph shows D1 shifting right to D2. Which cause is consistent with this shift?",
+      config: {
+        lines: [
+          { name: "D1", a: 0.06, b: 0.025, color: "#2563eb", labelQ: 2.8 },
+          { name: "D2", a: 0.07, b: 0.025, color: "#dc2626", labelQ: 2.8 }
+        ],
+        arrows: [{ type: "between", from: 0, to: 1, q: 1.5 }]
+      },
+      options: [
+        "A fall in the price of this good itself",
+        "An increase in income when the good is normal",
+        "A rise in the price of a complementary good",
+        "A movement up along D1"
+      ],
+      correct: 1,
+      explain: "A fall in the good's own price causes a movement along D1, not a shift. A right shift is caused by factors such as higher income for a normal good. A higher complement price would shift demand left."
+    },
+
+    // 10. Movement up: price rises
+    {
+      title: "Trap: price rises",
+      prompt: "The good's own price rises, moving from A to B. Which statement is correct?",
+      config: {
+        lines: [{ name: "D1", a: 0.06, b: 0.02, color: "#2563eb", labelQ: 3.0 }],
+        arrows: [{ type: "along", line: 0, q1: 2.4, q2: 0.7, labelStart: "A", labelEnd: "B" }]
+      },
+      options: [
+        "Demand decreases",
+        "Demand increases",
+        "Quantity demanded decreases — movement up along D1",
+        "Quantity demanded increases — movement down along D1"
+      ],
+      correct: 2,
+      explain: "A higher own price causes a movement up along the same demand curve. Quantity demanded falls; demand itself does not shift."
+    },
+
+    // 11. Crossing curves: which is higher at high Q?
+    {
+      title: "Trap: crossed curves",
+      prompt: "D2 has a higher vertical intercept and is steeper than D1. The curves cross at the marked point. At quantities above the crossing point, which curve shows the higher willingness to pay (higher price)?",
+      config: {
+        lines: [
+          { name: "D1", a: 0.06, b: 0.02, color: "#2563eb", labelQ: 2.5 },
+          { name: "D2", a: 0.07, b: 0.04, color: "#dc2626", labelQ: 1.5 }
+        ],
+        markCross: true
+      },
+      options: [
+        "D1",
+        "D2",
+        "They are equal everywhere",
+        "Cannot be determined from the graph"
+      ],
+      correct: 0,
+      explain: "Before the crossing, D2 is above D1. After the crossing, D1 is above D2. At quantities above Q = 0.5, D1 has the higher price."
+    },
+
+    // 12. Number of buyers increases
+    {
+      title: "Number of buyers",
+      prompt: "A new group of buyers enters this market. Which change is shown?",
+      config: {
+        lines: [
+          { name: "D1", a: 0.05, b: 0.02, color: "#2563eb", labelQ: 3.0 },
+          { name: "D2", a: 0.06, b: 0.02, color: "#dc2626", labelQ: 3.0 }
+        ],
+        arrows: [{ type: "between", from: 0, to: 1, q: 1.5 }]
+      },
+      options: [
+        "Demand increases — shift right",
+        "Demand decreases — shift left",
+        "Quantity demanded increases along D1",
+        "Quantity demanded decreases along D1"
+      ],
+      correct: 0,
+      explain: "More buyers means more quantity demanded at each price. Demand shifts right from D1 to D2."
+    },
+
+    // 13. Tastes turn against the good
+    {
+      title: "Taste change",
+      prompt: "A study says the good is harmful, and consumer tastes turn against it. Which change is shown?",
+      config: {
+        lines: [
+          { name: "D1", a: 0.07, b: 0.025, color: "#2563eb", labelQ: 2.8 },
+          { name: "D2", a: 0.06, b: 0.025, color: "#dc2626", labelQ: 2.8 }
+        ],
+        arrows: [{ type: "between", from: 0, to: 1, q: 1.5 }]
+      },
+      options: [
+        "Demand increases — shift right",
+        "Demand decreases — shift left",
+        "Movement down along D1",
+        "Movement up along D1"
+      ],
+      correct: 1,
+      explain: "A change in tastes against the good reduces demand at every price. Demand shifts left from D1 to D2."
+    },
+
+    // 14. Elasticity along a linear demand curve
+    {
+      title: "Trap: elasticity along a line",
+      prompt: "On this linear demand curve, at which labeled point is demand more price-elastic?",
+      config: {
+        lines: [{ name: "D1", a: 0.07, b: 0.02, color: "#2563eb", labelQ: 1.2, labelDy: -14 }],
+        points: [
+          { q: 0.5, p: 0.06, label: "A", color: "#0f172a" },
+          { q: 3.0, p: 0.01, label: "B", color: "#0f172a" }
+        ]
+      },
+      options: [
+        "A — higher price and lower quantity",
+        "B — higher quantity",
+        "Elasticity is constant along a linear demand curve",
+        "Both points have zero elasticity"
+      ],
+      correct: 0,
+      explain: "For P = a − bQ, |E| = P/(a − P). At A, P = 0.06 and a = 0.07, so |E| = 6. At B, P = 0.01, so |E| ≈ 0.17. Elasticity falls as you move down a linear demand curve."
+    },
+
+    // 15. Supply change does not shift demand
+    {
+      title: "Trap: supply change and demand",
+      prompt: "A technological improvement lowers production costs. In the market for this good, what happens to the demand curve?",
+      config: {
+        lines: [{ name: "D1", a: 0.06, b: 0.02, color: "#2563eb", labelQ: 3.0 }],
+        arrows: [{ type: "along", line: 0, q1: 0.8, q2: 2.0, labelStart: "A", labelEnd: "B" }]
+      },
+      options: [
+        "Demand shifts right",
+        "Demand shifts left",
+        "Demand does not shift; price falls and quantity demanded rises — movement down along D1",
+        "Demand becomes more elastic"
+      ],
+      correct: 2,
+      explain: "A cost-saving technology shifts supply, not demand. The market price falls, and quantity demanded rises along the unchanged demand curve D1."
+    },
+
+    // 16. Substitute price rises
+    {
+      title: "Trap: substitute price rises",
+      prompt: "The price of a substitute good rises. What happens in this market?",
+      config: {
+        lines: [
+          { name: "D1", a: 0.055, b: 0.025, color: "#2563eb", labelQ: 2.8 },
+          { name: "D2", a: 0.065, b: 0.025, color: "#dc2626", labelQ: 2.8 }
+        ],
+        arrows: [{ type: "between", from: 0, to: 1, q: 1.5 }]
+      },
+      options: [
+        "Demand for this good increases — shift right",
+        "Demand for this good decreases — shift left",
+        "Quantity demanded increases along D1",
+        "Supply increases, so demand falls"
+      ],
+      correct: 0,
+      explain: "When a substitute becomes more expensive, buyers switch toward this good. Demand increases, shifting right from D1 to D2."
+    },
+
+    // 17. Ambiguous double shift
+    {
+      title: "Trap: two effects at once",
+      prompt: "Income rises (normal good) AND the price of a substitute falls, at the same time. What is the net effect on this good's demand?",
+      config: {
+        lines: [
+          { name: "D1", a: 0.06, b: 0.02, color: "#2563eb", labelQ: 2.6 },
+          { name: "D2 (left)", a: 0.055, b: 0.02, color: "#94a3b8", labelQ: 1.2, labelSize: 15 },
+          { name: "D3 (right)", a: 0.065, b: 0.02, color: "#dc2626", labelQ: 2.0, labelSize: 15 }
+        ],
+        arrows: [
+          { type: "between", from: 0, to: 1, q: 1.0 },
+          { type: "between", from: 0, to: 2, q: 2.0 }
+        ]
+      },
+      options: [
+        "It definitely shifts right",
+        "It definitely shifts left",
+        "It is ambiguous: income pushes demand right, the cheaper substitute pushes it left",
+        "Demand does not shift; only quantity demanded changes"
+      ],
+      correct: 2,
+      explain: "Higher income for a normal good increases demand (right). A cheaper substitute decreases demand for this good (left). The two effects oppose each other, so the net shift is ambiguous."
+    },
+
+    // 18. Expected future price falls
+    {
+      title: "Trap: expected future price falls",
+      prompt: "Buyers expect the good's price to fall next month. What happens to current demand?",
+      config: {
+        lines: [
+          { name: "D1", a: 0.07, b: 0.02, color: "#2563eb", labelQ: 3.0 },
+          { name: "D2", a: 0.06, b: 0.02, color: "#dc2626", labelQ: 3.0 }
+        ],
+        arrows: [{ type: "between", from: 0, to: 1, q: 1.5 }]
+      },
+      options: [
+        "Current demand shifts right",
+        "Current demand shifts left from D1 to D2",
+        "Movement down along D1",
+        "No change in current demand"
+      ],
+      correct: 1,
+      explain: "If buyers expect a lower future price, they delay purchases. Current demand decreases, shifting left from D1 to D2."
     }
   ];
 
+  // ---------- State ----------
   let current = 0;
-  let answered = new Array(questions.length).fill(false);
-  let selected = new Array(questions.length).fill(null);
+  const answered = new Array(questions.length).fill(false);
+  const selected = new Array(questions.length).fill(null);
 
   const qcountEl = document.getElementById("qcount");
   const qtitleEl = document.getElementById("qtitle");
@@ -487,7 +707,9 @@
   const explainEl = document.getElementById("explain");
   const prevBtn = document.getElementById("prevBtn");
   const nextBtn = document.getElementById("nextBtn");
+  const restartBtn = document.getElementById("restartBtn");
 
+  // ---------- Load question ----------
   function loadQuestion() {
     const q = questions[current];
 
@@ -498,7 +720,6 @@
     renderGraph(q.config);
 
     optionsEl.innerHTML = "";
-
     q.options.forEach((opt, idx) => {
       const label = document.createElement("label");
       label.className = "option";
@@ -516,15 +737,11 @@
         r.disabled = true;
         r.parentElement.classList.add("disabled");
       });
-
       const chosen = selected[current];
-      const correct = q.correct;
-
       radios.forEach((r, idx) => {
-        if (idx === correct) r.parentElement.classList.add("correct");
-        if (idx === chosen && idx !== correct) r.parentElement.classList.add("wrong");
+        if (idx === q.correct) r.parentElement.classList.add("correct");
+        if (idx === chosen && idx !== q.correct) r.parentElement.classList.add("wrong");
       });
-
       showFeedback(chosen);
     } else {
       radios.forEach(r => {
@@ -537,7 +754,6 @@
             x.disabled = true;
             x.parentElement.classList.add("disabled");
           });
-
           radios.forEach((x, idx) => {
             if (idx === q.correct) x.parentElement.classList.add("correct");
             if (idx === chosen && idx !== q.correct) x.parentElement.classList.add("wrong");
@@ -554,7 +770,8 @@
 
     prevBtn.disabled = current === 0;
     nextBtn.disabled = !answered[current];
-    nextBtn.textContent = current === questions.length - 1 ? "Finish" : "Next Question";
+    nextBtn.textContent = current === questions.length - 1 ? "Finish" : "Next";
+    restartBtn.style.display = "none";
   }
 
   function showFeedback(chosen) {
@@ -572,6 +789,7 @@
     nextBtn.disabled = false;
   }
 
+  // ---------- Navigation ----------
   prevBtn.addEventListener("click", () => {
     if (current > 0) {
       current--;
@@ -593,11 +811,23 @@
       statusEl.className = "status ok";
       statusEl.textContent = `🎉 Finished. Score: ${score} / ${questions.length}.`;
       explainEl.style.display = "block";
-      explainEl.textContent = "You can use Previous to review your answers.";
+      explainEl.textContent = "Use Previous to review any question, or restart the quiz.";
       nextBtn.disabled = true;
+      restartBtn.style.display = "inline-block";
     }
   });
 
+  restartBtn.addEventListener("click", () => {
+    for (let i = 0; i < questions.length; i++) {
+      answered[i] = false;
+      selected[i] = null;
+    }
+    current = 0;
+    restartBtn.style.display = "none";
+    loadQuestion();
+  });
+
+  // ---------- Init ----------
   buildGraph();
   loadQuestion();
 </script>
